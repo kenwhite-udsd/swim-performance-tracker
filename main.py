@@ -84,7 +84,7 @@ def add_race_page(state: State, event: str = "", time_seconds: float = 0.0,
     content = [Header("Add a Race"), Paragraph("Choose an event and enter your time in seconds."),
                "Event:", SelectBox("event", EVENTS, state.selected_event),
                "Race time in seconds:", TextBox("time_seconds", 0.0, "number"),
-               "Race date (YYYY-MM-DD):", TextBox("race_date"),
+               "Race date (YYYY-MM-DD, e.g., 2026-12-03):", TextBox("race_date"),
                Button("Submit Race", "save_race")]
     content.extend(show_message(state))
     content.extend(navigation(state))
@@ -100,7 +100,7 @@ def save_race(state: State, event: str, time_seconds: float,
         state.status_message = "Enter a time above zero and a race date."
         return add_race_page(state)
     state.race_results.append(RaceResult(event, time_seconds, race_date))
-    state.status_message = "Race saved."
+    state.status_message = "Race saved successfully. Your result is shown below."Z
     return results_page(state, event)
 
 
@@ -111,9 +111,11 @@ def results_page(state: State, event: str, time_seconds: float = 0.0,
     # Drafter can carry fields from the previous form into a page link.
     # These optional parameters accept those values; they are not used here.
     state.selected_event = event
-    content = [Header("Race Results"), "Choose an event:",
-               SelectBox("event", EVENTS, event),
-               Button("Show Results", "results_page")]
+    content = [Header("Race Results")]
+    content.extend(show_message(state))
+    content.extend(["Choose an event:",
+                    SelectBox("event", EVENTS, event),
+                    Button("Show Results", "results_page")])
     matching_results = results_for_event(state, event)
     if len(matching_results) == 0:
         content.append(Paragraph("No race results for this event yet."))
@@ -121,7 +123,6 @@ def results_page(state: State, event: str, time_seconds: float = 0.0,
         for result in matching_results:
             content.append(Paragraph(
                 str(result.time_seconds) + " seconds - " + result.date))
-    content.extend(show_message(state))
     content.extend(navigation(state))
     return Page(state, content)
 
