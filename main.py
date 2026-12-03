@@ -100,7 +100,7 @@ def save_race(state: State, event: str, time_seconds: float,
         state.status_message = "Enter a time above zero and a race date."
         return add_race_page(state)
     state.race_results.append(RaceResult(event, time_seconds, race_date))
-    state.status_message = "Race saved successfully. Your result is shown below."Z
+    state.status_message = "Race saved successfully. Your result is shown below."
     return results_page(state, event)
 
 
